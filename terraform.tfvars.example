@@ -1,0 +1,23 @@
+
+aws_region          = "ap-southeast-1"
+aws_profile         = "your aws profile"
+vpc_address_space   = "10.10.0.0/16"
+vpc_prefix          = "sh"
+vpc_environment     = "dev"
+
+
+
+vpc_public_subnet_cidr  = ["10.10.1.0/24", "10.10.2.0/24"]
+vpc_private_subnet_cidr = ["10.10.101.0/24", "10.10.102.0/24"]
+
+
+
+eks_version         = "1.33"
+eks_cluster_name   = "Interview-DevOps"
+eks_node_gp_name = "Interview-DevOps-ng1-private"
+node_instance_type  = "t2.small"
+desired_capacity    = 2
+max_capacity        = 2
+min_capacity        = 2
+node_volume_size    = 20
+ec2_ssh_keypair_name = "Interview-DevOps-Key"
