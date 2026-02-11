@@ -3,7 +3,6 @@
 ## Overview
 
 This project deploys EKS cluster using Terraform. It provisions a VPC (public + private subnets), NAT/IGW, route tables, IAM roles, security groups, an EKS control plane and a managed node group.
-Key behaviours
 
 - Worker nodes run in private subnets; Services of type `LoadBalancer` will provision AWS CLB in public subnets  so pods can be reached from the internet.
 
@@ -45,7 +44,11 @@ Configure AWS profile/region etc via `terraform.tfvars` and Create Manually SSH-
 
 4. Configure .kubeconfig
 
+```bassh
+
    aws eks update-kubeconfig --name Interview-DevOps --region ap-southeast-1 --profile master-console-adm (your aws profile)
+
+```
 
 5. (Optional) Deploy k8s manifest under manifests
 
@@ -56,10 +59,10 @@ Configure AWS profile/region etc via `terraform.tfvars` and Create Manually SSH-
 - `deployment.yml` contains a `Service` named `user-mgmt-clb` with `type: LoadBalancer`. When the service provisions, it will create an AWS Classic Load Balancer.
 
 - Check status and external IP:
-
+```bash
   kubectl get all -n  user-management-ns
   kubectl get endpoints svc user-management-clb -n  user-management-ns
-
+```
 
 ## Cleanup
 
