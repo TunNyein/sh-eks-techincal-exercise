@@ -1,0 +1,73 @@
+# 1. Namespace 
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: user-management-ns
+---
+# 2. Secret (Database Password) 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: user-management-ns
+type: Opaque
+data:
+  
+  mysql-root-password: cGFzc3dvcmQxMjM=
+---
+# 3. ExternalName Service (Database Connection)
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-external-service
+  namespace: user-management-ns
+spec:
+  type: ExternalName
+  externalName: dev-db.cluster-xyz.ap-southeast-1.rds.amazonaws.com
+---
+# 4. User Management Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-management
+  namespace: user-management-ns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: user-management
+  template:
+    metadata:
+      labels:
+        app: user-management
+    spec:
+      containers:
+      - name: user-mgmt-api
+        image: nginx:latest 
+        ports:
+        - containerPort: 80
+        env:
+        - name: DB_HOST
+          value: "mysql-external-service"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: mysql-root-password
+---
+# 5. Classic Load Balancer Service for user-mgmt deployment
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-mgmt-clb
+  namespace: user-management-ns
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "classic"
+spec:
+  type: LoadBalancer
+  selector:
+    app: user-management 
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
